@@ -1,0 +1,1 @@
+{ "identifier": "default", "description": "Only the app commands in src/lib.rs are used from the UI.", "windows": ["main"], "permissions": ["core:default"] }

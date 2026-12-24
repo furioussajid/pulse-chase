@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Band heart rate test</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #14181d; color: #e9edf1; max-width: 640px; margin: 40px auto; padding: 0 20px; }
+  #bpm { font-size: 120px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  button { font: inherit; padding: 10px 16px; margin: 0 8px 8px 0; border: 0; border-radius: 6px; background: #ff6b5e; color: #14181d; font-weight: 600; cursor: pointer; }
+  button.alt { background: #333c46; color: #e9edf1; }
+  button:disabled { opacity: .5; cursor: default; }
+  canvas { width: 100%; height: 160px; background: #1c2229; border-radius: 6px; margin: 16px 0; }
+  #log { white-space: pre-wrap; font: 13px/1.5 Consolas, monospace; color: #a9b4bf; }
+</style>
+</head>
+<body>
+<h1>Band heart rate test</h1>
+<p>Turn on heart rate sharing on the band, keep it on your wrist, then connect.</p>
+<button id="connect">Connect band</button>
+<button id="all" class="alt">Band not listed? Show all devices</button>
+<div><span id="bpm">--</span> bpm</div>
+<div id="status" role="status">Not connected</div>
+<canvas id="chart" width="1200" height="320"></canvas>
+<div id="log"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const samples = [];
+let current = null;
+
+function log(msg) {
+  $('log').textContent += new Date().toLocaleTimeString() + '  ' + msg + '\n';
+}
+
+// Heart Rate Measurement (0x2A37): bit 0 of the flags selects 8-bit or 16-bit bpm.
+function parseHeartRate(view) {
+  return view.getUint8(0) & 1 ? view.getUint16(1, true) : view.getUint8(1);
+}
+
+function draw() {
+  const c = $('chart'), g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  if (samples.length < 2) return;
+  const lo = Math.min(...samples) - 5, hi = Math.max(...samples) + 5;
+  g.strokeStyle = '#ff6b5e';
+  g.lineWidth = 5;
+  g.beginPath();
+  samples.forEach((v, i) => {
+    g.lineTo(i / (samples.length - 1) * c.width, c.height - (v - lo) / (hi - lo) * c.height);
+  });
+  g.stroke();
+}
+
+function onHeartRate(event) {
+  const bpm = parseHeartRate(event.target.value);
+  if (!bpm) { $('status').textContent = 'Connected, waiting for a pulse reading'; return; }
+  $('bpm').textContent = bpm;
+  $('status').textContent = 'Live';
+  samples.push(bpm);
+  if (samples.length > 120) samples.shift();
+  draw();
+}
+
+async function connect(showAll) {
+  $('connect').disabled = $('all').disabled = true;
+  try {
+    const device = await navigator.bluetooth.requestDevice(showAll
+      ? { acceptAllDevices: true, optionalServices: ['heart_rate'] }
+      : { filters: [{ services: ['heart_rate'] }] });
+    if (current && current !== device && current.gatt.connected) current.gatt.disconnect();
+    current = device;
+    log('Selected: ' + (device.name || 'unnamed device'));
+    $('status').textContent = 'Connecting...';
+    device.ongattserverdisconnected = () => {
+      if (device !== current) return;
+      $('bpm').textContent = '--';
+      $('status').textContent = 'Disconnected';
+      log('Disconnected');
+    };
+    const server = await device.gatt.connect();
+    log('Connected');
+    const service = await server.getPrimaryService('heart_rate');
+    log('Heart rate service found');
+    const characteristic = await service.getCharacteristic('heart_rate_measurement');
+    characteristic.oncharacteristicvaluechanged = onHeartRate;
+    await characteristic.startNotifications();
+    if (!samples.length) $('status').textContent = 'Connected, waiting for a pulse reading';
+    log('Listening for heart rate');
+  } catch (e) {
+    $('status').textContent = 'Failed: ' + e.message;
+    log(e.name + ': ' + e.message);
+  } finally {
+    $('connect').disabled = $('all').disabled = false;
+  }
+}
+
+if (navigator.bluetooth) {
+  $('connect').onclick = () => connect(false);
+  $('all').onclick = () => connect(true);
+} else {
+  $('connect').disabled = $('all').disabled = true;
+  $('status').textContent = 'This browser has no Web Bluetooth. Open this page in Chrome or Edge.';
+}
+</script>
+</body>
+</html>

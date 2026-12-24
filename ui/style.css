@@ -1,0 +1,100 @@
+:root {
+  --ink: #fdf1dc; --muted: #c9b6c4; --night: #21162e; --panel: #33233f; --line: #5b4568;
+  --below: #8ecbff; --in: #93e08a; --above: #ff9270; --sun: #ffc65c;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--night); color: var(--ink); font: 18px/1.5 Bahnschrift, "Segoe UI", system-ui, sans-serif; }
+h1 { font-size: 52px; line-height: 1.05; margin: 0 0 12px; color: var(--sun); }
+h2 { font-size: 24px; margin: 0 0 8px; }
+p { margin: 0 0 12px; }
+.page { max-width: 900px; margin: 0 auto; padding: 40px 24px 110px; }
+.lead { font-size: 21px; max-width: 36em; }
+section { border-top: 1px solid var(--line); padding: 22px 0; }
+.row, .fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.fields { align-items: end; margin-bottom: 12px; }
+.fields label { display: grid; gap: 4px; }
+button, input, select { font: inherit; border-radius: 6px; }
+button { padding: 10px 18px; border: 2px solid var(--sun); background: var(--sun); color: var(--night); font-weight: 600; cursor: pointer; }
+button.alt { background: transparent; color: var(--ink); border-color: var(--line); }
+button.big { font-size: 24px; padding: 14px 28px; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+input[type=number], select { height: 48px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding: 9px 12px; min-width: 130px; }
+.live { margin-top: 14px; } .live strong { font-size: 44px; font-variant-numeric: tabular-nums; }
+#setupStatus, #startHint, #planNote, #maxNote { color: var(--muted); }
+#startHint { margin-left: 12px; }
+#log { white-space: pre-wrap; font: 14px/1.5 Consolas, monospace; color: var(--muted); }
+.medical { border: 2px solid var(--above); border-radius: 6px; padding: 12px 16px; margin: 12px 0 24px; }
+#mute { position: fixed; right: 16px; bottom: 12px; z-index: 5; background: var(--panel); color: var(--ink); border-color: var(--line); }
+/* Outside the game the button scrolls away with the page, so it never covers the form. */
+body:has(#game[hidden]) #mute { position: absolute; top: 20px; bottom: auto; }
+#historyWrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; margin-bottom: 12px; }
+th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 400; }
+td button { padding: 4px 10px; margin-right: 6px; }
+
+#game { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+#hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px; }
+.tile { background: var(--panel); border-radius: 6px; padding: 1vh 1vw; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; text-align: center; white-space: nowrap; }
+.tile .label, .tile .sub { font-size: min(4.6vh, 2.3vw); line-height: 1.2; min-height: 1.2em; }
+.tile strong { font-size: min(17vh, 8.2vw); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tile #bpm { font-size: min(23vh, 11.5vw); }
+.tile #zone { font-size: min(11vh, 4.9vw); }
+#zoneTile[data-zone] { color: var(--night); }
+#zoneTile[data-zone=below] { background: var(--below); }
+#zoneTile[data-zone=in] { background: var(--in); }
+#zoneTile[data-zone=above] { background: var(--above); }
+#message { font-size: min(8vh, 4.4vw); line-height: 1.1; min-height: 1.5em; display: grid; place-items: center; text-align: center; font-weight: 600; padding: 0 12px; }
+#message[data-kind=above] { background: var(--above); color: var(--night); }
+#message[data-kind=danger] { background: var(--ink); color: var(--night); }
+#scene { flex: 1; min-height: 0; width: 100%; display: block; }
+#gameFoot { display: flex; align-items: center; gap: 20px; padding: 10px 170px 10px 16px; min-height: 68px; }
+#gameFoot button { margin-left: auto; }
+.demo #gameFoot { margin-bottom: 64px; } .demo #mute { bottom: 76px; }
+#pause { position: fixed; inset: 0; z-index: 4; background: rgba(33, 22, 46, .95); display: grid; place-content: center; justify-items: center; text-align: center; gap: 16px; padding: 20px; }
+#pause h2 { font-size: min(18vh, 14vw); line-height: 1; color: var(--sun); }
+#pause p { font-size: min(6vh, 4vw); line-height: 1.2; } #pause .row { justify-content: center; }
+#pause #pauseStatus { font-size: 20px; min-height: 1.5em; }
+
+#stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 28px; margin: 20px 0 28px; }
+#stats div { display: grid; align-content: start; } #stats strong { font-size: 44px; line-height: 1.15; } #stats span { color: var(--muted); }
+.zbar { display: grid; grid-template-columns: 110px 1fr 70px; gap: 12px; align-items: center; margin: 8px 0; }
+.zbar i { display: block; height: 16px; border-radius: 0 4px 4px 0; }
+#chart { position: relative; } #chart svg { display: block; width: 100%; }
+#chart text { fill: var(--muted); font-size: 14px; }
+#tip { position: absolute; top: 0; pointer-events: none; background: var(--ink); color: var(--night); padding: 4px 10px; border-radius: 4px; font-size: 15px; white-space: nowrap; }
+
+#demoBar { position: fixed; left: 0; right: 0; bottom: 0; height: 64px; z-index: 6; background: var(--sun); color: var(--night); display: flex; align-items: center; gap: 16px; padding: 0 16px; }
+#demoBar #slider { flex: 1; accent-color: var(--night); min-width: 80px; }
+#demoBar output { font-size: 26px; font-weight: 700; min-width: 2em; }
+#demoBar button { color: var(--night); border-color: var(--night); }
+@media (max-width: 700px) { #hud { grid-template-columns: 1fr 1fr; } }
+
+#picker { background: var(--panel); color: var(--ink); border: 2px solid var(--line); border-radius: 6px; padding: 24px; width: min(480px, 92vw); }
+#picker::backdrop { background: rgba(33, 22, 46, .85); }
+#picker .devices { display: grid; gap: 8px; margin-bottom: 16px; max-height: 45vh; overflow-y: auto; }
+#picker .devices button { text-align: left; overflow-wrap: anywhere; }
+
+@media (max-width: 700px) {
+  .page { padding: 24px 16px 130px; }
+  h1 { font-size: 40px; padding-right: 125px; }   /* room for the sound button */
+  #demoBar { gap: 8px; padding: 0 8px; font-size: 14px; }
+  #demoBar label[for=slider] { display: none; }
+  #demoBar button { padding: 6px 8px; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .tile .label, .tile .sub { font-size: 5vw; }
+  .tile strong { font-size: 15vw; }
+  .tile #bpm { font-size: 20vw; }
+  .tile #zone { font-size: 10vw; }
+  #message { font-size: 8vw; min-height: 3.4em; }
+  #gameFoot { font-size: 14px; gap: 10px; padding-right: 140px; }
+  #pause h2 { font-size: 18vw; } #pause p { font-size: 7vw; }
+}
+@media (max-height: 500px) {
+  #gameFoot { min-height: 48px; padding-top: 4px; padding-bottom: 4px; font-size: 14px; }
+  #gameFoot button, #mute { padding: 4px 12px; }
+  #pause { gap: 6px; } #pause button.big { font-size: 18px; padding: 8px 16px; }
+}

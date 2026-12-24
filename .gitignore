@@ -1,0 +1,7 @@
+/src-tauri/target/
+/src-tauri/gen/schemas/
+/dist/
+*.jks
+*.keystore
+keystore.properties
+node_modules/

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse Chase</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="mute" type="button" aria-pressed="false">Sound on</button>
+
+<main id="setup" class="page">
+  <h1>Pulse Chase</h1>
+  <p class="lead">Keep your pulse in the target zone and you outrun the monster. Drop below and it gains. Going above never helps.</p>
+
+  <section>
+    <h2>1. Connect</h2>
+    <p>Turn on heart rate sharing on the band and keep it on your wrist.</p>
+    <div class="row">
+      <button id="connect" type="button">Connect band</button>
+      <button id="connectAll" type="button" class="alt">Band not listed? Show all devices</button>
+      <button id="demo" type="button" class="alt">Use demo mode</button>
+    </div>
+    <p class="live"><strong id="setupBpm">--</strong> bpm <span id="setupStatus" role="status">Not connected</span></p>
+    <details><summary>Connection log</summary><div id="log"></div></details>
+  </section>
+
+  <section>
+    <h2>2. Your workout</h2>
+    <div class="fields">
+      <label>Age <input id="age" type="number" min="10" max="100" inputmode="numeric" placeholder="years"></label>
+      <label>Intensity
+        <select id="level">
+          <option value="easy">Easy (50–63%)</option>
+          <option value="moderate" selected>Moderate (64–76%)</option>
+          <option value="hard">Hard (77–88%)</option>
+        </select>
+      </label>
+      <label>Total length
+        <select id="length">
+          <option value="5">5 minutes</option>
+          <option value="10" selected>10 minutes</option>
+          <option value="15">15 minutes</option>
+          <option value="20">20 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="45">45 minutes</option>
+        </select>
+      </label>
+      <label>Zone from (bpm) <input id="low" type="number" min="40" max="215" inputmode="numeric"></label>
+      <label>Zone to (bpm) <input id="high" type="number" min="45" max="220" inputmode="numeric"></label>
+    </div>
+    <p><label><input id="jumps" type="checkbox" checked> Jump prompts. Jump when the runner jumps. Turn off for a bike or if you should not jump.</label></p>
+    <p id="maxNote">Enter your age to estimate your zone.</p>
+    <p id="planNote"></p>
+    <button id="start" type="button" class="big" disabled>Start workout</button>
+    <span id="startHint"></span>
+  </section>
+
+  <p class="medical"><strong>This is not a medical device.</strong> Stop if you feel pain, dizziness or unwell.</p>
+
+  <section>
+    <h2>History</h2>
+    <p id="historyNote"></p>
+    <div id="historyWrap"><table><thead><tr><th>Date</th><th>Intensity</th><th>Time</th><th>Average</th><th>Peak</th><th>Result</th><th></th></tr></thead><tbody id="history"></tbody></table></div>
+    <div class="row">
+      <button id="export" type="button" class="alt">Export history</button>
+      <button id="deleteAll" type="button" class="alt">Delete all history</button>
+    </div>
+  </section>
+</main>
+
+<main id="game" hidden>
+  <div id="hud">
+    <div class="tile"><span class="label">Pulse</span><strong id="bpm">--</strong><span class="sub" id="trend"></span></div>
+    <div class="tile" id="zoneTile"><span class="label">Zone</span><strong id="zone">--</strong><span class="sub" id="target"></span></div>
+    <div class="tile"><span class="label" id="phase">Warm-up</span><strong id="time">--</strong><span class="sub" id="total"></span></div>
+    <div class="tile"><span class="label">Monster</span><strong id="gap">--</strong><span class="sub" id="gapSub"></span></div>
+  </div>
+  <div id="message" role="status"></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="gameFoot"><span>Not a medical device. Stop if you feel pain, dizziness or unwell.</span><button id="end" type="button" class="alt">End workout</button></div>
+  <div id="pause" hidden>
+    <h2>Paused</h2>
+    <p id="pauseReason"></p>
+    <div class="row">
+      <button id="reconnect" type="button" class="big">Reconnect</button>
+      <button id="rechoose" type="button" class="alt big">Choose band again</button>
+      <button id="pauseEnd" type="button" class="alt big">End workout</button>
+    </div>
+    <p id="pauseStatus" role="status"></p>
+  </div>
+</main>
+
+<main id="results" class="page" hidden>
+  <h1 id="outcome"></h1>
+  <p id="resultMeta" class="lead"></p>
+  <div id="stats"></div>
+  <section>
+    <h2>Time in each zone during the chase</h2>
+    <div id="zoneBars"></div>
+  </section>
+  <section>
+    <h2>Pulse (bpm) over the workout</h2>
+    <div id="chart"></div>
+  </section>
+  <p id="saveNote" role="status"></p>
+  <button id="again" type="button" class="big">Back to start</button>
+  <p class="medical"><strong>This is not a medical device.</strong> Stop if you feel pain, dizziness or unwell.</p>
+</main>
+
+<div id="demoBar" hidden>
+  <strong>DEMO</strong>
+  <label for="slider">Pulse</label>
+  <input id="slider" type="range" min="40" max="220" value="80">
+  <output id="sliderOut">80</output>
+  <label><input id="dropout" type="checkbox"> Stop readings</label>
+  <button id="demoOff" type="button" class="alt">Leave demo</button>
+</div>
+
+<script src="native.js"></script>
+<script src="game.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>
